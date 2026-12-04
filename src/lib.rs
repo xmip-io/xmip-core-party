@@ -96,26 +96,27 @@ impl Party {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::{IdentityClass, Layer, SecretName, mechanism};
+    use xcore::mechanism::stand_in;
+    use xcore::{IdentityClass, Layer, SecretName};
 
     fn party_x() -> Party {
         Party::new(PartyId::new(1), PartyKind::Organization, "party-x")
             .with(Identity::receiving(
-                mechanism::mutual_tls(),
+                stand_in::mutual_tls(),
                 "CN=party-x.example",
             ))
-            .with(Identity::receiving(mechanism::oauth2(), "sub=party-x"))
+            .with(Identity::receiving(stand_in::oauth2(), "sub=party-x"))
             .with(Identity::receiving(
-                mechanism::edi_x12_interchange(),
+                stand_in::edi_x12_interchange(),
                 "ISA06=PARTYX",
             ))
             .with(Identity::processing(
-                mechanism::kerberos(),
+                stand_in::kerberos(),
                 "svc-party-x@CORP.EXAMPLE",
                 SecretName::new("svc-party-x").expect("a name"),
             ))
             .with(Identity::sending(
-                mechanism::ssh_key(),
+                stand_in::ssh_key(),
                 "SHA256:abc",
                 SecretName::new("xmip-outbound").expect("a name"),
             ))
@@ -147,7 +148,7 @@ mod tests {
         // the registry must not do is make it look like every other accepted
         // identity — authorization has to be able to tell the difference.
         let claims_only = Party::new(PartyId::new(2), PartyKind::Organization, "party-y").with(
-            Identity::receiving(mechanism::edi_x12_interchange(), "ISA06=PARTYY"),
+            Identity::receiving(stand_in::edi_x12_interchange(), "ISA06=PARTYY"),
         );
 
         assert_eq!(
@@ -183,7 +184,7 @@ mod tests {
         );
         assert_eq!(party.identity("mutual-tls", Purpose::Send), None);
         assert_eq!(
-            party.identity(mechanism::ssh_key().name(), Purpose::Send),
+            party.identity(stand_in::ssh_key().name(), Purpose::Send),
             Some("SHA256:abc")
         );
     }
@@ -196,7 +197,7 @@ mod tests {
         // spelling the name again.
         let party = party_x();
 
-        for mechanism in [mechanism::mutual_tls(), mechanism::oauth2()] {
+        for mechanism in [stand_in::mutual_tls(), stand_in::oauth2()] {
             assert!(
                 party.identity(mechanism.name(), Purpose::Receive).is_some(),
                 "{} is declared on the Party and was not found",
@@ -229,7 +230,7 @@ mod tests {
         // A certificate rotation leaves two subjects in place for a while,
         // and an arrival under either is the Party's.
         let party = party_x().with(Identity::receiving(
-            mechanism::mutual_tls(),
+            stand_in::mutual_tls(),
             "CN=party-x-next.example",
         ));
 

@@ -99,13 +99,13 @@ impl Identity {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use xcore::mechanism;
+    use xcore::mechanism::stand_in;
 
     #[test]
     fn receiving_stores_a_matcher_and_the_other_two_name_a_secret() {
-        let receiving = Identity::receiving(mechanism::mutual_tls(), "CN=party-x.example");
+        let receiving = Identity::receiving(stand_in::mutual_tls(), "CN=party-x.example");
         let sending = Identity::sending(
-            mechanism::ssh_key(),
+            stand_in::ssh_key(),
             "SHA256:abc",
             SecretName::new("xmip-outbound").expect("a name"),
         );
@@ -127,12 +127,12 @@ mod tests {
         // session keys and the operating system is the only thing enforcing
         // the boundary.
         let one = Identity::processing(
-            mechanism::kerberos(),
+            stand_in::kerberos(),
             "svc-orders@CORP.EXAMPLE",
             SecretName::new("svc-orders").expect("a name"),
         );
         let other = Identity::processing(
-            mechanism::kerberos(),
+            stand_in::kerberos(),
             "svc-billing@CORP.EXAMPLE",
             SecretName::new("svc-billing").expect("a name"),
         );
@@ -145,7 +145,7 @@ mod tests {
 
     #[test]
     fn a_receive_matcher_isolates_nothing_because_it_holds_nothing() {
-        let matcher = Identity::receiving(mechanism::mutual_tls(), "CN=party-x.example");
+        let matcher = Identity::receiving(stand_in::mutual_tls(), "CN=party-x.example");
 
         assert!(matcher.context().is_none());
     }
@@ -154,7 +154,7 @@ mod tests {
     fn an_operator_is_a_party_recognized_the_same_way_as_any_other() {
         // A person driving the CLI, the PowerShell module or either GUI. The
         // passkey exists for exactly this population.
-        let operator = Identity::operating(mechanism::passkey(), "ilian@consid.se");
+        let operator = Identity::operating(stand_in::passkey(), "ilian@consid.se");
 
         assert_eq!(operator.purpose, Purpose::Operate);
         assert!(!operator.purpose.needs_secret());
