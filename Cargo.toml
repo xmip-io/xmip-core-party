@@ -3,7 +3,7 @@ name = "xmip-core-party"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-party"
+repository = "https://github.com/xmip-io/xmip-core-party"
 description = "Party identities and references used by Xmip."
 
 [dependencies]
