@@ -154,7 +154,7 @@ mod tests {
     fn an_operator_is_a_party_recognized_the_same_way_as_any_other() {
         // A person driving the CLI, the PowerShell module or either GUI. The
         // passkey exists for exactly this population.
-        let operator = Identity::operating(stand_in::passkey(), "ilian@consid.se");
+        let operator = Identity::operating(stand_in::passkey(), "alice@example.com");
 
         assert_eq!(operator.purpose, Purpose::Operate);
         assert!(!operator.purpose.needs_secret());
